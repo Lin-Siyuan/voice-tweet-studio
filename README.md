@@ -4,6 +4,8 @@
 
 Native Voice Tweets have been iPhone-exclusive since 2020. Voice Tweet Studio is a Chrome Extension that closes the gap. It injects a Voice button into the X composer, lets you record your mic or upload audio, renders a pixel-perfect animated MP4 with your profile picture and a pulsing radial waveform, and attaches it to your tweet — all without leaving the page.
 
+![Voice Tweet Studio Demo](demo.gif)
+
 ---
 
 ## ✨ Features
