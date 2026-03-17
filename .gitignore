@@ -1,0 +1,20 @@
+# Developer dependencies
+node_modules/
+.env
+
+# Generated Video Files (Do not upload these to GitHub)
+*.mp4
+*.webm
+*.avi
+*.mov
+
+# OS / System Files
+.DS_Store
+Thumbs.db
+
+# Project Specific (Do not push our internal dev notes to the public repo)
+diff.txt
+test.html
+development_log.md
+DEPLOYMENT_GUIDE.md
+vts-extension.zip

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Voice Tweet Studio - Grant Microphone Permission</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      background-color: #15202B;
+      color: white;
+      text-align: center;
+    }
+
+    h1 {
+      color: #1D9BF0;
+    }
+
+    p {
+      color: #8899A6;
+      max-width: 400px;
+      line-height: 1.5;
+    }
+
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 255, 255, 0.1);
+      border-top-color: #1D9BF0;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-top: 20px;
+    }
+
+    @keyframes spin {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>Microphone Access Required</h1>
+  <p>Voice Tweet Studio needs permission to access your microphone to record your voice.<br><br>Please click
+    <b>Allow</b> in the prompt above.</p>
+  <div class="spinner"></div>
+
+  <script src="permission.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Voice Tweet Studio - Web</title>
+  <style>
+    /* Dark Theme Base */
+    body {
+      background-color: #121212;
+      color: #e1e8ed;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header {
+      width: 100%;
+      padding: 20px 0;
+      text-align: center;
+      background: #1da1f2;
+      color: white;
+      font-weight: 800;
+      font-size: 24px;
+      letter-spacing: 1px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      margin-bottom: 30px;
+    }
+
+    .container {
+      background: #1e2732;
+      border-radius: 16px;
+      padding: 30px;
+      width: 90%;
+      max-width: 600px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      border: 1px solid #38444d;
+    }
+
+    /* Controls */
+    .control-group {
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    label {
+      font-weight: 600;
+      color: #8899a6;
+      font-size: 14px;
+    }
+
+    input[type="file"] {
+      background: #253341;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #38444d;
+      color: white;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: #1da1f2;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: white;
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #1da1f2;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #1a91da;
+      transform: translateY(-1px);
+    }
+
+    .btn-record {
+      background: #f4212e;
+    }
+
+    .btn-record:hover:not(:disabled) {
+      background: #df1b27;
+      transform: translateY(-1px);
+    }
+
+    /* Canvas / Preview */
+    .canvas-container {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      margin-top: 24px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      border: 2px solid #38444d;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 600px;
+      cursor: pointer;
+      display: block;
+    }
+
+    .preview-hint {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    /* Status Bar */
+    #status {
+      margin-top: 20px;
+      padding: 12px;
+      border-radius: 8px;
+      background: #253341;
+      text-align: center;
+      font-size: 14px;
+      color: #8899a6;
+      border: 1px solid #38444d;
+      white-space: pre-wrap;
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 6px;
+      background: #38444d;
+      border-radius: 3px;
+      margin-top: 10px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: #1da1f2;
+      transition: width 0.1s linear;
+    }
+  </style>
+
+  <!-- Load Vanilagy's mp4-muxer just like the extension -->
+  <script src="lib/mp4-muxer.js"></script>
+</head>
+
+<body>
+
+  <header>🎙️ Voice Tweet Studio</header>
+
+  <div class="container">
+
+    <div class="control-group">
+      <label>1. Profile Picture</label>
+      <input type="file" id="pfpInput" accept="image/*">
+    </div>
+
+    <div class="control-group">
+      <label>2. Audio Source</label>
+      <input type="file" id="audioInput" accept="audio/*">
+      <div class="btn-row">
+        <button id="btnRecord" class="btn-record">🎤 Record Mic</button>
+        <button id="btnStop" class="btn-record" style="display:none; background:#8899a6;">⏹ Stop Recording</button>
+      </div>
+    </div>
+
+    <div class="control-group">
+      <label>3. Visualizer Tuning</label>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 12px; color: #8899a6;">Amplitude</span>
+        <input type="range" id="ampSlider" min="5" max="80" value="26">
+      </div>
+      <div style="display: flex; align-items: center; gap: 10px;">
+        <span style="font-size: 12px; color: #8899a6;">Fluidity</span>
+        <input type="range" id="fluidSlider" min="0.05" max="0.70" step="0.05" value="0.25">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button id="btnRender" class="btn-primary" disabled>🎬 Render MP4 Video</button>
+    </div>
+
+    <div id="status">Waiting for audio setup...</div>
+    <div class="progress-bar" id="progBar">
+      <div class="progress-fill" id="progFill"></div>
+    </div>
+
+    <div class="canvas-container">
+      <div class="preview-hint">Click Canvas to Preview</div>
+      <canvas id="cvs" width="1280" height="720"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // --- STATE ---
+    let pfpImage = new Image();
+    // Default fallback PFP
+    pfpImage.src = 'icons/icon128.png';
+
+    let audioBuffer = null;
+    let audioFile = null; // Stored if uploaded or recorded
+    let isRecording = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    // Audio Context (for Preview)
+    let liveCtx = null;
+    let liveSource = null;
+    let liveAnalyser = null;
+    let liveData = null;
+    let isPlayingPreview = false;
+
+    // Animation Loop
+    let animId = null;
+
+    // Math Globals for UI
+    const W = 1280;
+    const H = 720;
+    let AMPLITUDE = 26;
+    let WRIGGLE = 0.25;
+    let smoothedVol = 0;
+    let activeFFT = null; // Holds the current frame's frequency data for drawVoiceTweet
+
+    // UI ELEMENTS
+    const cvs = document.getElementById('cvs');
+    const ctx = cvs.getContext('2d', { willReadFrequently: true });
+    const pfpInput = document.getElementById('pfpInput');
+    const audioInput = document.getElementById('audioInput');
+    const btnRecord = document.getElementById('btnRecord');
+    const btnStop = document.getElementById('btnStop');
+    const btnRender = document.getElementById('btnRender');
+    const ampSlider = document.getElementById('ampSlider');
+    const fluidSlider = document.getElementById('fluidSlider');
+    const statusEl = document.getElementById('status');
+    const progBar = document.getElementById('progBar');
+    const progFill = document.getElementById('progFill');
+
+    // Load user PFP
+    pfpInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) {
+        const url = URL.createObjectURL(file);
+        pfpImage.onload = () => drawStill();
+        pfpImage.src = url;
+      }
+    });
+
+    // Slider Listeners
+    ampSlider.addEventListener('input', e => AMPLITUDE = parseFloat(e.target.value));
+    fluidSlider.addEventListener('input', e => WRIGGLE = parseFloat(e.target.value));
+
+    function setStat(msg, error = '') {
+      statusEl.textContent = msg + (error ? '\n' + error : '');
+    }
+
+    // --- AUDIO HANDLING ---
+
+    // Init AudioContext lazily
+    function initLiveCtx() {
+      if (!liveCtx) {
+        liveCtx = new AudioContext();
+        liveAnalyser = liveCtx.createAnalyser();
+        liveAnalyser.fftSize = 1024;
+        liveData = new Uint8Array(liveAnalyser.frequencyBinCount);
+        liveAnalyser.connect(liveCtx.destination);
+      }
+    }
+
+    async function processAudioBlob(blob) {
+      audioFile = blob;
+      initLiveCtx();
+      try {
+        setStat('Decoding audio...');
+        const arrayBuffer = await blob.arrayBuffer();
+        audioBuffer = await liveCtx.decodeAudioData(arrayBuffer);
+        setStat(`Ready! ${audioBuffer.duration.toFixed(1)}s audio loaded.`);
+        btnRender.disabled = false;
+        drawStill();
+      } catch (e) {
+        setStat('Failed to decode audio.', e.message);
+      }
+    }
+
+    audioInput.addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (file) processAudioBlob(file);
+    });
+
+    // --- MICROPHONE RECORDING (Native Web, no sandbox!) ---
+    btnRecord.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+        recordedChunks = [];
+
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+          processAudioBlob(blob);
+        };
+
+        mediaRecorder.start();
+        isRecording = true;
+        btnRecord.style.display = 'none';
+        btnStop.style.display = 'block';
+        setStat('🔴 Recording... Speak now!');
+      } catch (e) {
+        setStat('Microphone access denied.', e.message);
+      }
+    });
+
+    btnStop.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        isRecording = false;
+        btnStop.style.display = 'none';
+        btnRecord.style.display = 'block';
+      }
+    });
+
+    // --- LIVE PREVIEW ---
+
+    function stopPreviewPlayback() {
+      if (liveSource) {
+        liveSource.stop();
+        liveSource.disconnect();
+        liveSource = null;
+      }
+      isPlayingPreview = false;
+      cancelAnimationFrame(animId);
+      drawStill();
+    }
+
+    cvs.addEventListener('click', () => {
+      if (!audioBuffer) return;
+      initLiveCtx();
+
+      if (isPlayingPreview) {
+        stopPreviewPlayback();
+      } else {
+        liveCtx.resume();
+        liveSource = liveCtx.createBufferSource();
+        liveSource.buffer = audioBuffer;
+        liveSource.connect(liveAnalyser);
+        liveSource.start(0);
+        isPlayingPreview = true;
+        liveSource.onended = () => stopPreviewPlayback();
+
+        animId = requestAnimationFrame(previewLoop);
+      }
+    });
+
+    function previewLoop() {
+      if (!isPlayingPreview) return;
+      liveAnalyser.getByteFrequencyData(liveData);
+      activeFFT = liveData;
+      const t = liveCtx.currentTime; // approximate
+      drawVoiceTweet(ctx, W, H, activeFFT, true, t, audioBuffer.duration);
+      animId = requestAnimationFrame(previewLoop);
+    }
+
+    function drawStill() {
+      drawVoiceTweet(ctx, W, H, null, false, 0, audioBuffer ? audioBuffer.duration : 0);
+    }
+
+    // --- THE PHYSICS ENGINE (Imported perfectly from content.js) ---
+    const BG = '#15202B'; // Standard Twitter Dark Mode BG
+
+    function drawVoiceTweet(c, W, H, freqData, active, curTime, dur) {
+      c.fillStyle = BG;
+      c.fillRect(0, 0, W, H);
+
+      const cx = W / 2, cy = H / 2 - Math.round(H * 0.011);
+      const pfpR = Math.round(W * 0.1273);
+      const waveBaseR = pfpR + Math.round(W * 0.0016);
+
+      let vol = 0;
+      if (freqData && active) {
+        let sum = 0;
+        const range = Math.floor(freqData.length * 0.4);
+        for (let i = 0; i < range; i++) sum += freqData[i];
+        vol = sum / range;
+      }
+
+      smoothedVol += (vol - smoothedVol) * WRIGGLE;
+      const stretch = (smoothedVol / 255) * AMPLITUDE;
+
+      c.fillStyle = 'rgba(255,255,255,0.12)';
+      const t = Date.now() / 1000;
+      const baseAngles = [-Math.PI / 4, -3 * Math.PI / 4, 3 * Math.PI / 4, Math.PI / 4];
+
+      for (let i = 0; i < 4; i++) {
+        const audioPush = stretch * 1.5;
+        const dx = Math.cos(baseAngles[i]) * audioPush;
+        const dy = Math.sin(baseAngles[i]) * audioPush;
+        const r = waveBaseR + (stretch * 0.4) + Math.sin(t * 3 + i) * 2;
+        c.beginPath();
+        c.arc(cx + dx, cy + dy, r, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      if (pfpImage.complete && pfpImage.naturalWidth) {
+        c.save();
+        c.beginPath();
+        c.arc(cx, cy, pfpR, 0, Math.PI * 2);
+        c.clip();
+        c.drawImage(pfpImage, cx - pfpR, cy - pfpR, pfpR * 2, pfpR * 2);
+        c.restore();
+      } else {
+        c.fillStyle = '#38444d';
+        c.beginPath();
+        c.arc(cx, cy, pfpR, 0, Math.PI * 2);
+        c.fill();
+      }
+
+      // Progress ring
+      if (active && dur > 0) {
+        c.strokeStyle = '#1d9bf0';
+        c.lineWidth = Math.round(W * 0.0047);
+        c.lineCap = 'round';
+        c.beginPath();
+        const maxA = Math.PI * 2;
+        const pct = Math.min(curTime / dur, 1);
+        c.arc(cx, cy, pfpR + c.lineWidth, -Math.PI / 2, -Math.PI / 2 + (maxA * pct));
+        c.stroke();
+      }
+
+      // Time text
+      c.fillStyle = '#ffffff';
+      c.font = `bold ${Math.round(H * 0.05)}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif`;
+      c.textAlign = 'center';
+
+      const displayTime = active ? curTime : dur;
+      const m = Math.floor(displayTime / 60);
+      const s = Math.floor(displayTime % 60);
+      const tm = `${m}:${s.toString().padStart(2, '0')}`;
+      c.fillText(tm, cx, cy + pfpR + Math.round(H * 0.1));
+    }
+
+    // Initialize with empty canvas
+    drawStill();
+
+    // --- HEADLESS RENDER ENGINE ---
+    // Ported exactly as implemented from the robust Chrome Extension
+
+    btnRender.addEventListener('click', async () => {
+      if (!audioBuffer) return;
+      if (isPlayingPreview) stopPreviewPlayback();
+
+      btnRender.disabled = true;
+      progBar.style.display = 'block';
+      progFill.style.width = '0%';
+      setStat('Preparing render engine...');
+
+      try {
+        const targetSampleRate = 48000;
+        const totalDuration = audioBuffer.duration;
+        const fps = 30;
+        const totalFrames = Math.ceil(totalDuration * fps);
+
+        // 1. Fetch PCM from already-decoded memory buffer (fixes WebM dur bug)
+        const offlineCtx = new OfflineAudioContext(2, Math.ceil(totalDuration * targetSampleRate), targetSampleRate);
+        const offlineSrc = offlineCtx.createBufferSource();
+        offlineSrc.buffer = audioBuffer;
+        offlineSrc.connect(offlineCtx.destination);
+        offlineSrc.start(0);
+
+        const renderedBuf = await offlineCtx.startRendering();
+        const nSamples = renderedBuf.length;
+        const L = renderedBuf.getChannelData(0);
+        const R = renderedBuf.numberOfChannels > 1 ? renderedBuf.getChannelData(1) : L;
+
+        // 2. MP4 Muxer Init (using Vanilagy)
+        const muxerOptions = {
+          target: new Mp4Muxer.ArrayBufferTarget(),
+          video: { codec: 'avc', width: W, height: H },
+          fastStart: 'in-memory',
+          firstTimestampBehavior: 'strict'
+        };
+
+        const aacConfig = { codec: 'mp4a.40.2', sampleRate: targetSampleRate, numberOfChannels: 2, bitrate: 128_000 };
+        const opusConfig = { codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128_000 };
+        let audioConfigToUse = null;
+
+        if (typeof AudioEncoder !== 'undefined') {
+          const aacSupport = await AudioEncoder.isConfigSupported(aacConfig);
+          if (aacSupport.supported) audioConfigToUse = aacConfig;
+          else {
+            const opusSupport = await AudioEncoder.isConfigSupported(opusConfig);
+            if (opusSupport.supported) audioConfigToUse = opusConfig;
+          }
+        }
+
+        const hasAudio = !!audioConfigToUse;
+        if (hasAudio) muxerOptions.audio = { codec: audioConfigToUse.codec === 'opus' ? 'opus' : 'aac', sampleRate: 48000, numberOfChannels: 2 };
+
+        const muxer = new Mp4Muxer.Muxer(muxerOptions);
+
+        // 3. Audio Encoder loop
+        let audioDone = Promise.resolve();
+        if (hasAudio) {
+          audioDone = new Promise((resolve, reject) => {
+            const ae = new AudioEncoder({
+              output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+              error: reject
+            });
+            ae.configure(audioConfigToUse);
+
+            const chunkSize = 4800;
+            let offset = 0;
+            let tsAudio = 0;
+
+            const feedAudio = () => {
+              while (offset < nSamples && ae.encodeQueueSize < 50) {
+                const count = Math.min(chunkSize, nSamples - offset);
+                const planarBuf = new Float32Array(count * 2);
+                for (let i = 0; i < count; i++) {
+                  planarBuf[i] = L[offset + i];
+                  planarBuf[count + i] = R[offset + i];
+                }
+
+                const ad = new AudioData({
+                  format: 'f32-planar',
+                  sampleRate: targetSampleRate,
+                  numberOfFrames: count,
+                  numberOfChannels: 2,
+                  timestamp: tsAudio,
+                  data: planarBuf
+                });
+
+                ae.encode(ad);
+                ad.close();
+                offset += count;
+                tsAudio += Math.round((count * 1e6) / targetSampleRate);
+              }
+
+              if (offset < nSamples) {
+                setTimeout(feedAudio, 10);
+              } else {
+                ae.flush().then(resolve).catch(reject);
+              }
+            };
+            feedAudio();
+          });
+        }
+
+        // 4. OFFLINE FFT EXTRACTION (The mathematical visualization fix)
+        setStat('Scanning frequencies (FFT)...');
+        const mapCtx = new OfflineAudioContext(1, Math.ceil(totalDuration * targetSampleRate), targetSampleRate);
+        const mapSrc = mapCtx.createBufferSource();
+        mapSrc.buffer = audioBuffer;
+        const analyser = mapCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        mapSrc.connect(analyser);
+        analyser.connect(mapCtx.destination);
+        mapSrc.start(0);
+
+        const fbc = analyser.frequencyBinCount;
+        const fftMap = new Uint8Array(totalFrames * fbc);
+
+        for (let i = 1; i < totalFrames; i++) {
+          const time = i / fps;
+          mapCtx.suspend(time).then(() => {
+            const arr = new Uint8Array(fbc);
+            analyser.getByteFrequencyData(arr);
+            fftMap.set(arr, i * fbc);
+            mapCtx.resume();
+          });
+        }
+        await mapCtx.startRendering();
+
+        // 5. Video Encoder loop
+        setStat('Multiplexing Video... 0%');
+        let currentFrame = 0;
+        let veError = null;
+        smoothedVol = 0;
+
+        const videoDone = new Promise((resolve, reject) => {
+          const ve = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (e) => { veError = e; reject(e); }
+          });
+
+          ve.configure({
+            codec: 'avc1.42001f',
+            width: W,
+            height: H,
+            bitrate: 2_500_000,
+            hardwareAcceleration: 'prefer-software'
+          });
+
+          const feedVideo = () => {
+            if (veError) return;
+            while (currentFrame < totalFrames && ve.encodeQueueSize < 30) {
+              const tSec = currentFrame / fps;
+              const fd = fftMap.subarray(currentFrame * fbc, (currentFrame + 1) * fbc);
+
+              drawVoiceTweet(ctx, W, H, fd, true, tSec, totalDuration);
+
+              const ts = Math.round(tSec * 1e6);
+              const isKeyFrame = (currentFrame === 0 || currentFrame % 90 === 0);
+
+              const frame = new VideoFrame(cvs, { timestamp: ts });
+              ve.encode(frame, { keyFrame: isKeyFrame });
+              frame.close();
+
+              currentFrame++;
+            }
+
+            const pct = Math.round((currentFrame / totalFrames) * 100);
+            progFill.style.width = pct + '%';
+            setStat(`Multiplexing Video... ${pct}%`);
+
+            if (currentFrame < totalFrames) {
+              setTimeout(feedVideo, 10);
+            } else {
+              ve.flush().then(resolve).catch(reject);
+            }
+          };
+          feedVideo();
+        });
+
+        await Promise.all([audioDone, videoDone]);
+        muxer.finalize();
+        const buffer = muxer.target.buffer;
+
+        // 6. Download File
+        const blob = new Blob([buffer], { type: 'video/mp4' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `VoiceTweet_${Date.now()}.mp4`;
+        a.click();
+        URL.revokeObjectURL(url);
+
+        setStat('✅ Render Complete! Playing final result automatically...');
+        progBar.style.display = 'none';
+
+        // Load it back into the canvas/video for absolute proof
+        const vid = document.createElement('video');
+        vid.src = URL.createObjectURL(blob);
+        vid.autoplay = true;
+        vid.controls = true;
+        vid.style.width = '100%';
+        vid.style.borderRadius = '12px';
+        vid.style.border = '2px solid #1da1f2';
+        cvs.replaceWith(vid);
+
+      } catch (err) {
+        setStat('Render failed!', err.message);
+        console.error(err);
+      } finally {
+        btnRender.disabled = false;
+      }
+    });
+
+  </script>
+</body>
+
+</html>

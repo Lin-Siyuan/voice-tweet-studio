@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Voice Tweet Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #0B0F19;
+      color: #E7E9EA;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      padding: 24px 48px;
+      border-bottom: 1px solid #1E2732;
+      background: rgba(11, 15, 25, 0.9);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 18px;
+      font-weight: 800;
+      color: #E7E9EA;
+      letter-spacing: -0.5px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .logo span {
+      color: #1D9BF0;
+    }
+
+    .nav-btn {
+      background: #E7E9EA;
+      color: #0B0F19;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: #D6D9DB;
+    }
+
+    /* LANDING PAGE */
+    #landingPage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 80px 24px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      margin-bottom: 16px;
+      line-height: 1.1;
+    }
+
+    .hero p {
+      font-size: 20px;
+      color: #8899A6;
+      max-width: 600px;
+      margin: 0 auto 32px auto;
+      line-height: 1.5;
+    }
+
+    .cta-btn {
+      background: #1D9BF0;
+      color: #fff;
+      border: none;
+      padding: 16px 32px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 18px;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 8px 24px rgba(29, 155, 240, 0.3);
+    }
+
+    .cta-btn:hover {
+      background: #1A8CD8;
+      transform: translateY(-2px);
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 32px;
+      width: 100%;
+      margin-bottom: 80px;
+    }
+
+    .feature-card {
+      background: #151A22;
+      border: 1px solid #1E2732;
+      padding: 32px;
+      border-radius: 16px;
+    }
+
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+      display: block;
+    }
+
+    .feature-card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      color: #E7E9EA;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: #8899A6;
+      line-height: 1.6;
+    }
+
+    /* STUDIO UI (Hidden by default) */
+    #studioPage {
+      display: none;
+      padding: 40px;
+      gap: 32px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    /* Keep all your existing Studio Pro CSS here verbatim */
+    .sidebar {
+      flex-shrink: 0;
+      width: 320px;
+      background: #151A22;
+      border: 1px solid #2A3241;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+    }
+
+    .sidebar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sidebar h1 {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+      letter-spacing: -0.5px;
+    }
+
+    .sidebar p {
+      font-size: 13px;
+      color: #8899A6;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    .sec-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #8899A6;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+      margin-top: 20px;
+    }
+
+    .upload-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #1E2732;
+      border: 1px solid #2A3241;
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      font-size: 13px;
+      color: #E7E9EA;
+      width: 100%;
+      transition: all .2s ease;
+      margin-bottom: 12px;
+    }
+
+    .upload-btn:hover {
+      border-color: #1D9BF0;
+      background: #1a242f;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .slider-group {
+      margin-bottom: 16px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #E7E9EA;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .slider-val {
+      color: #1D9BF0;
+      font-family: monospace;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #2A3241;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #1D9BF0;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+
+    select.ui-select {
+      width: 100%;
+      padding: 8px;
+      background: #2A3241;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      outline: none;
+      font-family: inherit;
+      font-size: 13px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .divider {
+      height: 1px;
+      background: #2A3241;
+      margin: 24px 0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .preview-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #1D9BF0;
+      background: transparent;
+      color: #1D9BF0;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .preview-btn:hover {
+      background: rgba(29, 155, 240, 0.1);
+    }
+
+    .preview-btn.playing {
+      background: #1D9BF0;
+      color: #fff;
+    }
+
+    .rec-btn {
+      flex: 2;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .rec-btn.idle {
+      background: #1D9BF0;
+      color: #fff;
+    }
+
+    .rec-btn.recording {
+      background: #F4212E;
+      color: #fff;
+      animation: pulse 1.5s infinite;
+    }
+
+    .rec-btn:disabled,
+    .preview-btn:disabled {
+      background: #1E2732;
+      border-color: transparent;
+      color: #555;
+      cursor: not-allowed;
+    }
+
+    @keyframes pulse {
+      0% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.8;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+    .dl-btn {
+      display: none;
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #00BA7C;
+      background: rgba(0, 186, 124, 0.1);
+      color: #00BA7C;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    .dl-btn.show {
+      display: block;
+    }
+
+    .status-box {
+      background: #0B0F19;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: center;
+      margin-top: 16px;
+      border: 1px solid #2A3241;
+    }
+
+    .status {
+      font-size: 12px;
+      color: #8899A6;
+      font-weight: 500;
+    }
+
+    .status.ok {
+      color: #00ba7c;
+    }
+
+    .status.err {
+      color: #f4212e;
+    }
+
+    .main-stage {
+      flex: 1;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .canvas-wrap {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid #2A3241;
+      aspect-ratio: 16/9;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5);
+      background: #000;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .playback-ui {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: #151A22;
+      padding: 16px 24px;
+      border-radius: 12px;
+      border: 1px solid #2A3241;
+    }
+
+    .pb-time {
+      font-family: monospace;
+      font-size: 14px;
+      color: #8899A6;
+      min-width: 100px;
+    }
+
+    .pb-bar-wrap {
+      flex: 1;
+      height: 6px;
+      background: #2A3241;
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .pb-progress {
+      height: 100%;
+      background: #1D9BF0;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+  </style>
+  <script src="lib/mp4-muxer.js"></script>
+</head>
+
+<body>
+
+  <nav>
+    <div class="logo">X Voice <span>Studio</span></div>
+    <button class="nav-btn" onclick="openStudio()">Launch Studio</button>
+  </nav>
+
+  <div id="landingPage">
+    <div class="hero">
+      <h1>The iOS Voice Tweet,<br>Finally on your Desktop.</h1>
+      <p>A pixel-perfect, math-driven engine that generates native-looking X Voice Tweets. Featuring lightning-fast
+        WebCodecs headless rendering, native microphone capture, and authentic 4-layer FFT physics.</p>
+      <button class="cta-btn" onclick="openStudio()">Launch Studio →</button>
+    </div>
+
+    <div class="features">
+      <div class="feature-card">
+        <span class="feature-icon">⚡</span>
+        <h3>Lightning-Fast WebCodecs</h3>
+        <p>No waiting for real-time playback. The background rendering engine uses the modern <code>WebCodecs API</code>
+          to multiplex H.264/AAC video files mathematically as fast as your hardware allows.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🌊</span>
+        <h3>Authentic Engine Physics</h3>
+        <p>We recreated the exact 4-layer push-displacement polar visualizer used in the native iOS app. Powered by
+          <code>OfflineAudioContext</code>, it reacts organically to true audio frequencies via FFT analysis.
+        </p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">�️</span>
+        <h3>100% Secure & Local</h3>
+        <p>Bypassing complex sandboxes, capture your microphone directly in the browser via native page integration.
+          Your voice notes and profile pictures never leave your device.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="studioPage">
+    <div class="sidebar">
+      <h1>Voice Tweet Studio</h1>
+      <p>Push-displacement engine + Custom UI Text controls.</p>
+
+      <div class="sec-label">Assets</div>
+      <label class="upload-btn" for="avatarInput">
+        <span class="icon">&#128444;</span><span id="avatarLabel">Upload Profile Pic</span>
+      </label>
+      <input type="file" id="avatarInput" accept="image/*">
+      <label class="upload-btn" for="audioInput">
+        <span class="icon">&#127897;</span><span id="audioLabel">Upload Audio Track</span>
+      </label>
+      <input type="file" id="audioInput" accept="audio/*">
+
+      <button class="upload-btn rec" id="micBtn"
+        style="background:#f4212e; color:#fff; border-color:transparent; font-weight:700;">🎤 Record Mic</button>
+      <button class="upload-btn rec" id="micStopBtn"
+        style="display:none; background:#8899A6; color:#fff; border-color:transparent; font-weight:700;">⏹ Stop
+        Recording</button>
+
+      <div class="sec-label">Engine Physics</div>
+      <div class="slider-group">
+        <div class="slider-header"><span>Amplitude (Stretch)</span><span class="slider-val" id="ampVal">40</span></div>
+        <input type="range" id="ampSlider" min="5" max="100" value="40">
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span>Wriggle Fluidity</span><span class="slider-val" id="speedVal">0.25</span></div>
+        <input type="range" id="speedSlider" min="0.05" max="0.80" step="0.05" value="0.25">
+      </div>
+
+      <div class="sec-label">Typography & UI Controls</div>
+      <div class="slider-group">
+        <div class="slider-header"><span>Font Family</span></div>
+        <select id="fontFamilySelect" class="ui-select">
+          <option value="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">Native iOS
+            (San Francisco)</option>
+          <option value="Arial, sans-serif">Arial</option>
+          <option value="'Helvetica Neue', Helvetica, sans-serif">Helvetica Neue</option>
+        </select>
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span>Font Size</span><span class="slider-val" id="fontSizeVal">24px</span></div>
+        <input type="range" id="fontSizeSlider" min="16" max="40" value="24">
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span>Font Weight</span><span class="slider-val" id="fontWeightVal">500</span></div>
+        <input type="range" id="fontWeightSlider" min="300" max="900" step="100" value="500">
+      </div>
+      <div class="slider-group">
+        <div class="slider-header"><span>Icon Thickness</span><span class="slider-val" id="iconThickVal">1.6</span>
+        </div>
+        <input type="range" id="iconThickSlider" min="1.0" max="4.0" step="0.2" value="1.6">
+      </div>
+      <div class="divider"></div>
+      <div class="btn-group">
+        <button class="preview-btn" id="previewBtn" disabled>&#9654; Test Drive</button>
+        <button class="rec-btn idle" id="recBtn" disabled>Record Video</button>
+      </div>
+      <button class="dl-btn" id="dlBtn">&#8595; Download HQ .webm</button>
+      <div class="status-box">
+        <div class="status" id="status">Awaiting media files...</div>
+      </div>
+    </div>
+
+    <div class="main-stage">
+      <div class="canvas-wrap">
+        <canvas id="c" width="1280" height="720"></canvas>
+      </div>
+      <div class="playback-ui">
+        <span class="pb-time" id="pbTime">0:00 / 0:00</span>
+        <div class="pb-bar-wrap">
+          <div class="pb-progress" id="pbProgress"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Logic to switch from Landing Page to Studio
+    function openStudio() {
+      document.getElementById('landingPage').style.display = 'none';
+      document.getElementById('studioPage').style.display = 'flex';
+      window.scrollTo(0, 0);
+    }
+
+    // --- STATE & GLOBALS ---
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    const W = 1280, H = 720;
+    const BG = '#2E9FD4';
+
+    let avatarImg = null;
+    let audioFile = null;
+    let audioBuffer = null;
+    let duration = 0, currentTime = 0, startTime = 0;
+
+    let isPreviewing = false;
+    let isRecordingMic = false;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+
+    let liveCtx = null, liveSource = null, liveAnalyser = null, liveData = null;
+    let animFrame = null;
+
+    let smoothedVol = 0, waveMaxSpike = 40, wriggleSpeed = 0.25;
+    let textFontFamily = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
+    let textFontSize = 24, textFontWeight = 500, iconThickness = 1.6;
+
+    // UI Elements
+    const previewBtn = document.getElementById('previewBtn');
+    const recBtn = document.getElementById('recBtn');
+    const recBtnText = recBtn; // Since the same button does the Offline render
+    const micBtn = document.getElementById('micBtn');
+    const micStopBtn = document.getElementById('micStopBtn');
+    const pbTime = document.getElementById('pbTime');
+    const pbProgress = document.getElementById('pbProgress');
+
+    recBtn.innerHTML = 'Render MP4 Offline';
+
+    // Event Listeners for Sliders
+    document.getElementById('ampSlider').addEventListener('input', e => { waveMaxSpike = parseInt(e.target.value); document.getElementById('ampVal').innerText = waveMaxSpike; });
+    document.getElementById('speedSlider').addEventListener('input', e => { wriggleSpeed = parseFloat(e.target.value); document.getElementById('speedVal').innerText = wriggleSpeed.toFixed(2); });
+    document.getElementById('fontFamilySelect').addEventListener('change', e => { textFontFamily = e.target.value; drawFrame(null, false); });
+    document.getElementById('fontSizeSlider').addEventListener('input', e => { textFontSize = parseInt(e.target.value); document.getElementById('fontSizeVal').innerText = textFontSize + "px"; drawFrame(null, false); });
+    document.getElementById('fontWeightSlider').addEventListener('input', e => { textFontWeight = parseInt(e.target.value); document.getElementById('fontWeightVal').innerText = textFontWeight; drawFrame(null, false); });
+    document.getElementById('iconThickSlider').addEventListener('input', e => { iconThickness = parseFloat(e.target.value); document.getElementById('iconThickVal').innerText = iconThickness.toFixed(1); drawFrame(null, false); });
+
+    function fmtTime(s) { s = Math.max(0, s); return Math.floor(s / 60) + ':' + Math.floor(s % 60).toString().padStart(2, '0'); }
+    function updateProgressBar(current, total) {
+      pbTime.innerText = `${fmtTime(current)} / ${fmtTime(total)}`;
+      pbProgress.style.width = `${total > 0 ? (current / total) * 100 : 0}%`;
+    }
+    function setStatus(msg, cls) {
+      const el = document.getElementById('status');
+      el.textContent = msg; el.className = 'status ' + (cls || '');
+    }
+
+    // --- DRAWING ENGINE ---
+    function drawFrame(freqData, isActivePlaying, curT = 0, totalDur = 0) {
+      if (!totalDur) totalDur = duration;
+
+      ctx.fillStyle = BG; ctx.fillRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2 - 8, pfpR = 163, waveBaseR = pfpR + 2;
+
+      ctx.save();
+      let vol = 0;
+      if (freqData && isActivePlaying) {
+        let sum = 0; const range = Math.floor(freqData.length * 0.4);
+        for (let i = 0; i < range; i++) sum += freqData[i]; vol = sum / range;
+      }
+      smoothedVol += (vol - smoothedVol) * wriggleSpeed;
+      const stretch = (smoothedVol / 255) * waveMaxSpike;
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      const t = Date.now() / 1000;
+      const baseAngles = [-Math.PI / 4, -3 * Math.PI / 4, 3 * Math.PI / 4, Math.PI / 4];
+
+      for (let i = 0; i < 4; i++) {
+        const audioPush = stretch * 1.5;
+        const dx = Math.cos(baseAngles[i]) * audioPush, dy = Math.sin(baseAngles[i]) * audioPush;
+        const r = waveBaseR + (stretch * 0.4) + (Math.sin(t * 3 + i) * 2);
+        ctx.beginPath(); ctx.arc(cx + dx, cy + dy, r, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, waveBaseR - 1, 0, Math.PI * 2); ctx.fillStyle = BG; ctx.fill(); ctx.restore();
+
+      ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, pfpR, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      if (avatarImg && avatarImg.complete) {
+        const ar = avatarImg.width / avatarImg.height, d = pfpR * 2;
+        let sw, sh; if (ar >= 1) { sh = d; sw = sh * ar; } else { sw = d; sh = sw / ar; }
+        ctx.drawImage(avatarImg, cx - sw / 2, cy - sh / 2, sw, sh);
+      } else {
+        ctx.fillStyle = '#1E2732'; ctx.fillRect(cx - pfpR, cy - pfpR, pfpR * 2, pfpR * 2);
+        ctx.fillStyle = '#8899A6'; ctx.font = 'bold 32px -apple-system, system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('UPLOAD PFP', cx, cy);
+      }
+      ctx.restore();
+
+      // Progress ring
+      if (isActivePlaying && totalDur > 0) {
+        ctx.strokeStyle = '#1d9bf0';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        const maxA = Math.PI * 2;
+        const pct = Math.min(curT / totalDur, 1);
+        ctx.arc(cx, cy, pfpR + ctx.lineWidth, -Math.PI / 2, -Math.PI / 2 + (maxA * pct));
+        ctx.stroke();
+      }
+
+      const bY = H - 36;
+      ctx.font = `${textFontWeight} ${textFontSize}px ${textFontFamily}`; ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+
+      const displT = isActivePlaying ? curT : totalDur;
+      ctx.fillText(fmtTime(displT), 28, bY); const tw = ctx.measureText(fmtTime(displT)).width;
+      drawSpeaker(28 + tw + 20, bY, 20, 0.55, iconThickness);
+      ctx.font = `${textFontWeight} ${textFontSize}px ${textFontFamily}`; ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText('Voice', W - 28, bY);
+    }
+
+    function drawSpeaker(cx, cy, size, opacity, thickness) {
+      ctx.save(); const s = size * 0.32, col = `rgba(255, 255, 255, ${opacity})`;
+      ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineWidth = thickness; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(cx - s * 1.1, cy - s * 0.75); ctx.lineTo(cx - s * 0.15, cy - s * 0.75); ctx.lineTo(cx + s * 0.85, cy - s * 1.5); ctx.lineTo(cx + s * 0.85, cy + s * 1.5); ctx.lineTo(cx - s * 0.15, cy + s * 0.75); ctx.lineTo(cx - s * 1.1, cy + s * 0.75); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + s * 1.1, cy, s * 1.4, -0.44 * Math.PI, 0.44 * Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + s * 1.1, cy, s * 2.2, -0.39 * Math.PI, 0.39 * Math.PI); ctx.stroke(); ctx.restore();
+    }
+
+    function startIdleAnimation() { if (animFrame) cancelAnimationFrame(animFrame); (function loop() { drawFrame(null, false, 0, duration); animFrame = requestAnimationFrame(loop); })(); }
+
+    // --- FILE INPUTS ---
+    document.getElementById('avatarInput').addEventListener('change', e => {
+      const f = e.target.files[0]; if (!f) return; document.getElementById('avatarLabel').textContent = f.name;
+      const r = new FileReader(); r.onload = ev => { const img = new Image(); img.onload = () => { avatarImg = img; drawFrame(null, false); }; img.src = ev.target.result; }; r.readAsDataURL(f);
+    });
+
+    async function processAudioBlob(blob, name) {
+      audioFile = blob;
+      if (name) document.getElementById('audioLabel').textContent = name;
+      setStatus('Decoding audio...', '');
+      try {
+        const ab = await blob.arrayBuffer(), tmp = new AudioContext();
+        audioBuffer = await tmp.decodeAudioData(ab);
+        await tmp.close();
+        duration = audioBuffer.duration;
+        updateProgressBar(0, duration);
+        recBtn.disabled = false; previewBtn.disabled = false;
+        setStatus('Ready to Test or Render!', 'ok');
+        drawFrame(null, false, 0, duration);
+      } catch (err) { setStatus('Could not decode audio format.', 'err'); }
+    }
+
+    document.getElementById('audioInput').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      processAudioBlob(f, f.name);
+    });
+
+    // --- MICROPHONE RECORDING (NATIVE) ---
+    micBtn.addEventListener('click', async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        mediaRecorder = new MediaRecorder(stream, { mimeType: 'audio/webm' });
+        recordedChunks = [];
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(t => t.stop());
+          const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+          processAudioBlob(blob, "Microphone Recording.webm");
+        };
+        mediaRecorder.start();
+        isRecordingMic = true;
+        micBtn.style.display = 'none';
+        micStopBtn.style.display = 'flex';
+        setStatus('🔴 Recording... Speak now!', 'ok');
+      } catch (e) {
+        setStatus('Microphone access denied.', 'err');
+      }
+    });
+
+    micStopBtn.addEventListener('click', () => {
+      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+        mediaRecorder.stop();
+        isRecordingMic = false;
+        micStopBtn.style.display = 'none';
+        micBtn.style.display = 'flex';
+      }
+    });
+
+    // --- LIVE PREVIEW ---
+    function initLiveCtx() {
+      if (!liveCtx) {
+        liveCtx = new AudioContext();
+        liveAnalyser = liveCtx.createAnalyser();
+        liveAnalyser.fftSize = 1024;
+        liveData = new Uint8Array(liveAnalyser.frequencyBinCount);
+        liveAnalyser.connect(liveCtx.destination);
+      }
+    }
+
+    function stopPreviewPlayback() {
+      if (liveSource) {
+        liveSource.stop();
+        liveSource.disconnect();
+        liveSource = null;
+      }
+      isPreviewing = false;
+      previewBtn.innerHTML = '&#9654; Test Drive'; previewBtn.classList.remove('playing');
+      recBtn.disabled = false;
+      cancelAnimationFrame(animFrame);
+      drawFrame(null, false, 0, duration);
+      updateProgressBar(0, duration);
+    }
+
+    previewBtn.addEventListener('click', async () => {
+      if (!audioBuffer) return;
+      if (isPreviewing) { stopPreviewPlayback(); return; }
+
+      initLiveCtx();
+      if (liveCtx.state === 'suspended') liveCtx.resume();
+      liveSource = liveCtx.createBufferSource();
+      liveSource.buffer = audioBuffer;
+      liveSource.connect(liveAnalyser);
+      liveSource.start(0);
+
+      isPreviewing = true; recBtn.disabled = true;
+      previewBtn.innerHTML = '&#9209; Stop Test'; previewBtn.classList.add('playing');
+      setStatus('Test Driving Audio...', '');
+
+      startTime = liveCtx.currentTime;
+      liveSource.onended = () => { if (isPreviewing) stopPreviewPlayback(); };
+
+      (function loop() {
+        if (!isPreviewing) return;
+        currentTime = Math.min(liveCtx.currentTime - startTime, duration);
+        updateProgressBar(currentTime, duration);
+        liveAnalyser.getByteFrequencyData(liveData);
+
+        drawFrame(liveData, true, currentTime, duration);
+        animFrame = requestAnimationFrame(loop);
+      })();
+    });
+
+    // --- HEADLESS RENDER PIPELINE (WebCodecs) ---
+    recBtn.addEventListener('click', async () => {
+      if (!audioBuffer) return;
+      if (isPreviewing) stopPreviewPlayback();
+
+      recBtn.disabled = true;
+      previewBtn.disabled = true;
+      setStatus('Preparing Render Engine...', '');
+
+      try {
+        const targetSampleRate = 48000;
+        const totalDuration = audioBuffer.duration;
+        const fps = 30;
+        const totalFrames = Math.ceil(totalDuration * fps);
+
+        // 1. Fetch PCM from already-decoded memory buffer (fixes Mic WebM duration bug)
+        const offlineCtx = new OfflineAudioContext(2, Math.ceil(totalDuration * targetSampleRate), targetSampleRate);
+        const offlineSrc = offlineCtx.createBufferSource();
+        offlineSrc.buffer = audioBuffer;
+        offlineSrc.connect(offlineCtx.destination);
+        offlineSrc.start(0);
+
+        const renderedBuf = await offlineCtx.startRendering();
+        const nSamples = renderedBuf.length;
+        const L = renderedBuf.getChannelData(0);
+        const R = renderedBuf.numberOfChannels > 1 ? renderedBuf.getChannelData(1) : L;
+
+        // 2. MP4 Muxer Init (using Vanilagy)
+        const muxerOptions = {
+          target: new Mp4Muxer.ArrayBufferTarget(),
+          video: { codec: 'avc', width: W, height: H },
+          fastStart: 'in-memory',
+          firstTimestampBehavior: 'strict'
+        };
+
+        const aacConfig = { codec: 'mp4a.40.2', sampleRate: targetSampleRate, numberOfChannels: 2, bitrate: 128_000 };
+        const opusConfig = { codec: 'opus', sampleRate: 48000, numberOfChannels: 2, bitrate: 128_000 };
+        let audioConfigToUse = null;
+
+        if (typeof AudioEncoder !== 'undefined') {
+          const aacSupport = await AudioEncoder.isConfigSupported(aacConfig);
+          if (aacSupport.supported) audioConfigToUse = aacConfig;
+          else {
+            const opusSupport = await AudioEncoder.isConfigSupported(opusConfig);
+            if (opusSupport.supported) audioConfigToUse = opusConfig;
+          }
+        }
+
+        const hasAudio = !!audioConfigToUse;
+        if (hasAudio) muxerOptions.audio = { codec: audioConfigToUse.codec === 'opus' ? 'opus' : 'aac', sampleRate: 48000, numberOfChannels: 2 };
+
+        const muxer = new Mp4Muxer.Muxer(muxerOptions);
+
+        // 3. Audio Encoder loop
+        let audioDone = Promise.resolve();
+        if (hasAudio) {
+          audioDone = new Promise((resolve, reject) => {
+            const ae = new AudioEncoder({
+              output: (chunk, meta) => muxer.addAudioChunk(chunk, meta),
+              error: reject
+            });
+            ae.configure(audioConfigToUse);
+
+            const chunkSize = 4800;
+            let offset = 0;
+            let tsAudio = 0;
+
+            const feedAudio = () => {
+              while (offset < nSamples && ae.encodeQueueSize < 50) {
+                const count = Math.min(chunkSize, nSamples - offset);
+                const planarBuf = new Float32Array(count * 2);
+                for (let i = 0; i < count; i++) {
+                  planarBuf[i] = L[offset + i];
+                  planarBuf[count + i] = R[offset + i];
+                }
+
+                const ad = new AudioData({
+                  format: 'f32-planar',
+                  sampleRate: targetSampleRate,
+                  numberOfFrames: count,
+                  numberOfChannels: 2,
+                  timestamp: tsAudio,
+                  data: planarBuf
+                });
+
+                ae.encode(ad);
+                ad.close();
+                offset += count;
+                tsAudio += Math.round((count * 1e6) / targetSampleRate);
+              }
+
+              if (offset < nSamples) setTimeout(feedAudio, 10);
+              else ae.flush().then(resolve).catch(reject);
+            };
+            feedAudio();
+          });
+        }
+
+        // 4. OFFLINE FFT EXTRACTION
+        setStatus('Scanning Frequencies (FFT)...', '');
+        const mapCtx = new OfflineAudioContext(1, Math.ceil(totalDuration * targetSampleRate), targetSampleRate);
+        const mapSrc = mapCtx.createBufferSource();
+        mapSrc.buffer = audioBuffer;
+        const analyserNode = mapCtx.createAnalyser();
+        analyserNode.fftSize = 1024;
+        mapSrc.connect(analyserNode);
+        analyserNode.connect(mapCtx.destination);
+        mapSrc.start(0);
+
+        const fbc = analyserNode.frequencyBinCount;
+        const fftMap = new Uint8Array(totalFrames * fbc);
+
+        for (let i = 1; i < totalFrames; i++) {
+          const time = i / fps;
+          mapCtx.suspend(time).then(() => {
+            const arr = new Uint8Array(fbc);
+            analyserNode.getByteFrequencyData(arr);
+            fftMap.set(arr, i * fbc);
+            mapCtx.resume();
+          });
+        }
+        await mapCtx.startRendering();
+
+        // 5. Video Encoder loop
+        setStatus('Multiplexing Video... 0%', '');
+        let currentFrame = 0;
+        let veError = null;
+        smoothedVol = 0;
+
+        const videoDone = new Promise((resolve, reject) => {
+          const ve = new VideoEncoder({
+            output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+            error: (e) => { veError = e; reject(e); }
+          });
+
+          ve.configure({
+            codec: 'avc1.42001f',
+            width: W,
+            height: H,
+            bitrate: 2_500_000,
+            hardwareAcceleration: 'prefer-software'
+          });
+
+          const feedVideo = () => {
+            if (veError) return;
+            while (currentFrame < totalFrames && ve.encodeQueueSize < 30) {
+              const tSec = currentFrame / fps;
+              const fd = fftMap.subarray(currentFrame * fbc, (currentFrame + 1) * fbc);
+
+              drawFrame(fd, true, tSec, totalDuration);
+
+              const ts = Math.round(tSec * 1e6);
+              const isKeyFrame = (currentFrame === 0 || currentFrame % 90 === 0);
+
+              const frame = new VideoFrame(canvas, { timestamp: ts });
+              ve.encode(frame, { keyFrame: isKeyFrame });
+              frame.close();
+
+              currentFrame++;
+            }
+
+            const pct = Math.round((currentFrame / totalFrames) * 100);
+            updateProgressBar(currentFrame * (duration / totalFrames), duration);
+            setStatus(`Multiplexing Video... ${pct}%`, '');
+
+            if (currentFrame < totalFrames) setTimeout(feedVideo, 10);
+            else ve.flush().then(resolve).catch(reject);
+          };
+          feedVideo();
+        });
+
+        await Promise.all([audioDone, videoDone]);
+        muxer.finalize();
+        const buffer = muxer.target.buffer;
+
+        // 6. Download File
+        const blob = new Blob([buffer], { type: 'video/mp4' });
+
+        // Create direct download link
+        const documentBtn = document.getElementById('dlBtn');
+        if (documentBtn) {
+          documentBtn.className = 'dl-btn show';
+          documentBtn.onclick = () => {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `VoiceTweet_HQ_${Date.now()}.mp4`;
+            a.click();
+            URL.revokeObjectURL(url);
+          };
+
+          // Also auto-download
+          documentBtn.click();
+        }
+
+        setStatus('✅ Render Complete! Auto-downloading MP4.', 'ok');
+        drawFrame(null, false, 0, duration);
+
+      } catch (err) {
+        setStatus('Render failed! Check console.', 'err');
+        console.error(err);
+      } finally {
+        recBtn.disabled = false;
+        previewBtn.disabled = false;
+      }
+    });
+
+    startIdleAnimation();
+
+  </script>
+</body>
+
+</html>
