@@ -19,18 +19,23 @@ Native Voice Tweets have been iPhone-exclusive since 2020. Voice Tweet Studio is
 
 ---
 
-## 🚀 Installation
+## 🚀 Installation & Sideloading
+
+Since this extension requires no servers and runs 100% locally, **you don't need to pay for or download it from the Chrome Web Store**. You can sideload it directly into Chrome for free in 30 seconds using Developer Mode.
 
 Requires Chrome 105+ (or any Chromium browser: Brave, Arc, Edge)
 
-1. Clone or download the repository
+1. **Download the Code**: Click the green `Code` button on GitHub and select **Download ZIP** (or clone the repo):
    ```bash
-   git clone https://github.com/yourusername/voice-tweet-studio.git
+   git clone https://github.com/Lin-Siyuan/voice-tweet-studio.git
    ```
-2. Open `chrome://extensions` in your browser
-3. Enable **Developer Mode** (top-right toggle)
-4. Click **Load unpacked** → select the project folder
-5. Open or refresh [x.com](https://x.com) — the 🎙️ button appears in the tweet composer toolbar
+2. **Extract the ZIP**: Unzip the downloaded folder somewhere safe on your computer.
+3. **Open Extensions**: Type `chrome://extensions` into your Chrome URL bar and hit enter.
+4. **Enable Developer Mode**: Toggle the **Developer Mode** switch in the top-right corner of the page.
+5. **Load the Extension**: Click the **Load unpacked** button that appears in the top left.
+6. **Select the Folder**: Select the unzipped `voice-tweet-studio` folder (the one containing the `manifest.json` file).
+
+**That's it!** Open or refresh [x.com](https://x.com) — the 🎙️ Voice Studio button will now permanently appear in your tweet composer toolbar!
 
 ---
 
