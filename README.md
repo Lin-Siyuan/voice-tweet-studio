@@ -178,7 +178,7 @@ voice-tweet-studio/
 
 ## 🤝 Contributing
 
-Contributions, issues and feature requests are welcome. Check the [issues page](https://github.com/yourusername/voice-tweet-studio/issues).
+Contributions, issues and feature requests are welcome. Check the [issues page](https://github.com/Lin-Siyuan/voice-tweet-studio/issues).
 
 ---
 
